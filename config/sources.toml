@@ -1,0 +1,38 @@
+# Live data feeds. Any source not listed here is filled by CSV upload in the web interface.
+# Secrets never go in this file: name the environment variable that holds the token.
+#
+# Example: read servers from the ServiceNow Table API.
+#
+# [cmdb]
+# url = "https://YOUR-INSTANCE.service-now.com/api/now/table/cmdb_ci_server"
+# token_env = "SERVICENOW_TOKEN"
+# auth_scheme = "Bearer"
+# records_path = "result"            # where the list sits in the JSON reply
+# page_size = 1000
+# limit_param = "sysparm_limit"
+# offset_param = "sysparm_offset"
+# params = { sysparm_display_value = "true", sysparm_exclude_reference_link = "true" }
+# [cmdb.mapping]                     # platform field = field in the reply
+# ci_id = "sys_id"
+# hostname = "name"
+# ip = "ip_address"
+# os = "os"
+# status = "install_status"
+#
+# Example: read decommission requests from ServiceNow change requests. Choose the filter your company uses.
+#
+# [decommissions]
+# url = "https://YOUR-INSTANCE.service-now.com/api/now/table/change_request"
+# token_env = "SERVICENOW_TOKEN"
+# records_path = "result"
+# page_size = 1000
+# limit_param = "sysparm_limit"
+# offset_param = "sysparm_offset"
+# params = { sysparm_query = "category=decommission", sysparm_display_value = "true", sysparm_exclude_reference_link = "true" }
+# [decommissions.mapping]
+# request_id = "number"
+# hostname = "cmdb_ci"
+# status = "state"
+# requested_on = "opened_at"
+# target_on = "end_date"
+# completed_on = "closed_at"

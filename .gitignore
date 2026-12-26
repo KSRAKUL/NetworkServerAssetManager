@@ -1,0 +1,19 @@
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+
+# Secrets and local data
+.env
+.env.live
+deploy/.env
+data/
+*.db
+*.db-shm
+*.db-wal
+
+# Editors and logs
+.vscode/
+.idea/
+*.log

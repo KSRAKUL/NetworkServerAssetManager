@@ -1,0 +1,113 @@
+# Rules of the platform: thresholds, SLAs, risk weights and coverage policy.
+
+[health]                       # when a source read can be trusted
+max_drop_pct = 5
+max_growth_pct = 20
+min_records_changed = 5        # smaller changes never trip the check
+mass_absence_min = 50          # more new "missing" findings than this in one check are held
+mass_absence_pct = 2
+
+[windows]                      # days
+agent_fresh = 7
+backup_fresh = 3
+not_seen = 14
+switched_off = 30
+retired_grace = 1
+min_age = 1
+inactive_stopped = 14
+inactive_gone = 3
+cleanup_grace = 7
+os_warning = 180
+os_urgent = 90
+name_reuse = 90
+stale_record = 30             # R025
+decommission_days = 30        # R015, when a request has no target date
+blind_spot_min = 3            # R031, addresses in use in a subnet nobody covers
+scan_fresh = 7                # R045, older server scans are not used for conclusions
+admin_unused = 90             # R033
+certificate_warning = 30      # R036
+restart_days = 90             # R041
+updates_days = 45             # R042
+
+[clearing]                     # a finding closes only after this much proof
+runs = 2
+min_days = 1
+
+[sla_days]
+Critical = 7
+High = 14
+Medium = 30
+Low = 90
+
+[risk_weights]                 # must total 100
+security = 25
+os = 20
+criticality = 20
+coverage = 15
+data = 10
+age = 10
+
+# R = required, O = optional. Columns: patching, monitoring, backup, security
+[coverage]
+production = ["R", "R", "R", "R"]
+dr = ["R", "R", "R", "R"]
+test = ["R", "O", "O", "R"]
+development = ["R", "O", "O", "R"]
+unknown = ["R", "O", "O", "R"]
+
+[os_end_of_support]            # security support, standard terms; vendor lifecycle pages
+"windows-server 2008" = 2020-01-14
+"windows-server 2012" = 2023-10-10
+"windows-server 2016" = 2027-01-12
+"windows-server 2019" = 2029-01-09
+"windows-server 2022" = 2031-10-14
+"windows-server 2025" = 2034-11-14
+"rhel 6" = 2020-11-30
+"rhel 7" = 2024-06-30
+"rhel 8" = 2029-05-31
+"rhel 9" = 2032-05-31
+"ubuntu 18.04" = 2023-05-31
+"ubuntu 20.04" = 2025-05-31
+"ubuntu 22.04" = 2027-05-31
+"ubuntu 24.04" = 2029-05-31
+"centos 7" = 2024-06-30
+
+[scan]                         # what must not, or must, be found inside a server
+disk_warning = 90             # percent used
+disk_urgent = 97
+required_services = ["backup agent", "edr agent", "monitoring agent", "patch agent"]   # part of the service name
+
+[scan.forbidden_ports]         # never allowed: they send passwords in plain text
+21 = "FTP"
+23 = "Telnet"
+512 = "rexec"
+513 = "rlogin"
+514 = "rsh"
+
+[scan.internet_ports]          # not allowed on a server that faces the internet
+445 = "File sharing (SMB)"
+1433 = "SQL Server"
+3389 = "Remote Desktop"
+5432 = "PostgreSQL"
+
+[software_end_of_support]      # part of the software name. Compared with the vendors' pages in December 2026; review twice a year
+"sql server 2012" = 2022-07-12
+"sql server 2014" = 2024-07-09
+"sql server 2016" = 2026-07-14
+"python 2.7" = 2020-01-01
+"php 7.4" = 2022-11-28
+"openssl 1.1.1" = 2023-09-11
+"mysql 5.7" = 2023-10-25
+"postgresql 12" = 2024-11-21
+"tomcat 8.5" = 2024-03-31
+".net core 3.1" = 2022-12-13
+
+[teams]                        # who acts when a finding is about a tool, not a server owner
+governance = "Infrastructure governance"
+patching = "Patching team"
+monitoring = "Monitoring team"
+backup = "Backup team"
+security = "Security operations"
+dns = "Network team"
+ipam = "Network team"
+platform = "Platform team"

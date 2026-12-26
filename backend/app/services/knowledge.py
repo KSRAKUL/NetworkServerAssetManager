@@ -1,0 +1,110 @@
+"""What experience adds to the evidence: the process gap behind each kind of problem, how to prevent it, and how to
+look at it on the server itself. Used by the built-in root cause report, with or without an AI key."""
+
+# gap -> name, why it was possible, why nobody noticed, what stays wrong (the root cause), prevention as (what, who)
+GAPS = {
+    "register": dict(name="New servers are not registered", why="A server can be created without a CMDB record, because the registration is a separate step that people must remember.",
+                     unseen="Nobody compares the list of running machines with the CMDB, so a missing record stays invisible.",
+                     root="The build process does not register the server by itself.",
+                     prevent=[("Create the CMDB record inside the build pipeline or the order form, before the server starts", "Infrastructure governance"),
+                              ("Review servers younger than 30 days without a record once a week", "Infrastructure governance")]),
+    "update": dict(name="Changes do not reach the CMDB", why="The change was made on the server, and updating the record was left to a person.",
+                   unseen="Discovery and the CMDB are not compared after a change.",
+                   root="Closing a change does not require proof that the CMDB record is right.",
+                   prevent=[("Make the record update a required step before a change can be closed", "Change management"), ("Let discovery update technical fields automatically", "CMDB team")]),
+    "retire": dict(name="Decommissions are not finished", why="Each team closes its own step, and nobody owns the whole decommission.",
+                   unseen="The request can be closed although the server, its records or its address are still there.",
+                   root="A decommission has no single owner and no proof of completion.",
+                   prevent=[("Name one owner for every decommission, from the request to the last proof", "Infrastructure governance"),
+                            ("Close a request only when the platform shows that the server is gone from every system", "Service desk")]),
+    "owner": dict(name="Ownership is not handed over", why="Ownership is a text field that nobody has to confirm when people or teams change.",
+                  unseen="The leaver process looks at user accounts, not at the servers and applications a person owns.",
+                  root="The joiner, mover and leaver process does not include servers and applications.",
+                  prevent=[("Add the servers and applications of a person to the leaver checklist", "Human resources with governance"), ("Ask every owner to confirm their servers twice a year", "Infrastructure governance")]),
+    "aging": dict(name="Old versions are not replaced in time", why="Upgrades need a budget and a maintenance window, and nobody planned them early enough.",
+                  unseen="The end-of-support date is known to the vendor, but it was not shown next to the server.",
+                  root="There is no upgrade plan that starts a year before support ends.",
+                  prevent=[("Start the upgrade plan 12 months before the end of support", "Application owner"), ("Do not allow new installations of versions with less than two years of support", "Architecture")]),
+    "protect": dict(name="Protection is not part of the build", why="Patching, monitoring, backup and security are added by hand after the server is built.",
+                    unseen="Each tool reports only on the servers it knows. It cannot report a server that was never added.",
+                    root="Nothing blocks a server from going live before all required protection works.",
+                    prevent=[("Put all four agents into the standard image", "Platform team"), ("Accept a server into production only when all required tools have seen it", "Infrastructure governance")]),
+    "agent": dict(name="Silent agents are not followed up", why="An agent can stop after an update or a restart, and the tool only shows an old date.",
+                  unseen="No alarm exists for an agent that says nothing.",
+                  root="Silence of an agent is not treated as an incident.",
+                  prevent=[("Restart stopped agents automatically and raise a ticket after one day of silence", "Platform team")]),
+    "access": dict(name="Accounts on servers are not reviewed", why="Accounts are created directly on the server, outside the central directory.",
+                   unseen="The central directory does not know them, so the leaver process cannot close them.",
+                   root="Local and administrator accounts have no regular review.",
+                   prevent=[("Allow administrator rights only through the central directory", "Security operations"), ("Review administrator accounts on all servers every quarter", "Security operations")]),
+    "harden": dict(name="The build standard is not checked later", why="A service or a port was opened for a reason that is gone now.",
+                   unseen="The server was checked when it was built, but never again.",
+                   root="There is no regular comparison with the security standard.",
+                   prevent=[("Compare open ports with the policy after every scan", "Security operations"), ("Close temporary openings automatically on an agreed date", "Network team")]),
+    "expiry": dict(name="End dates are not tracked", why="Renewal depends on one person remembering the date.",
+                   unseen="The certificate is stored on the server and does not appear in a central list.",
+                   root="Certificates are not renewed automatically.",
+                   prevent=[("Renew certificates automatically, 30 days before they end", "Security operations")]),
+    "capacity": dict(name="Growth is not watched", why="Data and logs grow a little every day, and nobody removes the old ones.",
+                     unseen="The alarm level is set too high, or the disk is not monitored.",
+                     root="There is no rule for how long logs and data are kept.",
+                     prevent=[("Rotate and delete old logs automatically", "Application owner"), ("Raise an alarm at 80 percent, with the expected date the disk will be full", "Monitoring team")]),
+    "discovery": dict(name="Discovery does not reach everything", why="A new site, network or account was opened without connecting it to discovery.",
+                      unseen="A tool shows what it can see. It does not show what it cannot see.",
+                      root="Connecting discovery is not part of opening a new site or account.",
+                      prevent=[("Connect discovery when a network, site or cloud account is opened", "Platform team"), ("Compare the address list with the known servers every month", "Network team")]),
+    "patch": dict(name="Maintenance windows are missed", why="The server was left out of the monthly round, often because one application could not stop.",
+                  unseen="The report shows how many servers were patched, not which ones were left out.",
+                  root="Exceptions to the maintenance window have no end date.",
+                  prevent=[("Give every exception an end date and an owner", "Patching team"), ("Report the servers that missed two rounds", "Patching team")]),
+    "depend": dict(name="Dependencies are not known before a change", why="The decommission started without a list of the servers that still connect to it.",
+                   unseen="Connections are visible only on the server itself.",
+                   root="The impact check before a decommission relies on what people remember.",
+                   prevent=[("Check the connections shown on the server page before every shutdown", "Change management")]),
+}
+GAP = {"R001": "register", "R030": "register", "R027": "register", "R046": "register", "R002": "retire", "R003": "retire", "R004": "retire", "R015": "retire",
+       **dict.fromkeys(("R016", "R017", "R018", "R019", "R020"), "retire"), **dict.fromkeys(("R005", "R006", "R007", "R008", "R029", "R043", "R044"), "update"),
+       **dict.fromkeys(("R009", "R010", "R011", "R012", "R026"), "owner"), "R013": "aging", "R014": "aging", "R037": "aging", "R021": "protect", "R022": "protect", "R023": "protect", "R024": "protect",
+       "R039": "agent", "R045": "agent", "R032": "access", "R033": "access", "R034": "access", "R035": "harden", "R036": "expiry", "R038": "capacity", "R025": "discovery", "R028": "discovery", "R031": "discovery",
+       "R041": "patch", "R042": "patch", "R040": "depend"}
+
+# Commands that only read. rule -> (what it shows, Windows PowerShell, Linux shell)
+LOOK = {
+    "R001": ("Who built it and what runs on it", "Get-CimInstance Win32_OperatingSystem | Select-Object CSName, InstallDate, RegisteredUser", "hostnamectl; last -n 10"),
+    "R003": ("Is anybody still using it?", "Get-NetTCPConnection -State Established | Group-Object RemoteAddress | Sort-Object Count -Descending", "ss -tn state established | awk '{print $4}' | sort | uniq -c | sort -rn"),
+    "R005": ("The real name", "hostname; [System.Net.Dns]::GetHostEntry('').HostName", "hostname -f"),
+    "R006": ("The real addresses", "Get-NetIPAddress -AddressFamily IPv4 | Select-Object InterfaceAlias, IPAddress", "ip -brief address"),
+    "R013": ("The exact version", "Get-ComputerInfo OsName, OsVersion, OsBuildNumber", "cat /etc/os-release; uname -r"),
+    "R032": ("The accounts and their last use", "Get-LocalUser | Select-Object Name, Enabled, LastLogon", "lastlog | grep -v 'Never'"),
+    "R035": ("Which program opened the port", "Get-NetTCPConnection -State Listen | Sort-Object LocalPort | Select-Object LocalPort, OwningProcess", "sudo ss -ltnp"),
+    "R036": ("The certificates and their end dates", "Get-ChildItem Cert:\\LocalMachine\\My | Sort-Object NotAfter | Select-Object Subject, NotAfter", "sudo find /etc/pki /etc/ssl -name '*.crt' -exec openssl x509 -noout -subject -enddate -in {} \\;"),
+    "R037": ("The installed versions", "Get-ItemProperty HKLM:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\* | Select-Object DisplayName, DisplayVersion", "rpm -qa --last | head -40"),
+    "R038": ("What fills the disk", "Get-Volume | Sort-Object SizeRemaining | Select-Object DriveLetter, Size, SizeRemaining", "df -h; sudo du -xh / --max-depth=2 | sort -rh | head -20"),
+    "R039": ("The state of the agent", "Get-Service | Where-Object { $_.StartType -eq 'Automatic' -and $_.Status -ne 'Running' }", "systemctl --failed; systemctl list-units '*agent*'"),
+    "R041": ("The last restart", "(Get-CimInstance Win32_OperatingSystem).LastBootUpTime", "uptime -s; last reboot | head -5"),
+    "R042": ("The last updates", "Get-HotFix | Sort-Object InstalledOn -Descending | Select-Object -First 10", "rpm -qa --last | head -10"),
+    "R043": ("The real serial number", "(Get-CimInstance Win32_BIOS).SerialNumber", "sudo dmidecode -s system-serial-number"),
+}
+LOOK.update({"R007": LOOK["R013"], "R008": LOOK["R013"], "R014": LOOK["R013"], "R033": LOOK["R032"], "R034": LOOK["R032"], "R004": LOOK["R003"], "R015": LOOK["R003"], "R040": LOOK["R003"], "R044": LOOK["R006"],
+             **dict.fromkeys(("R021", "R022", "R023", "R024", "R045"), LOOK["R039"])})
+
+# What a server does, seen from its programs: part of a program or service name -> role
+ROLES = [(("sqlservr", "postgres", "mysqld", "oracle", "mongod", "db2sysc"), "Database server"), (("w3wp", "nginx", "httpd", "apache2"), "Web server"),
+         (("java", "tomcat", "dotnet", "node", "wildfly"), "Application server"), (("ntds", "kdc", "slapd"), "Directory server"), (("dns.exe", "named"), "DNS server"),
+         (("smbd", "nfsd"), "File server"), (("exchange", "postfix"), "Mail server"), (("dockerd", "kubelet", "containerd"), "Container host")]
+PLUMBING = ("svchost", "lsass", "systemd", "sshd", "crond", "chronyd", "backup", "edr", "monitor", "patch")   # present on every server, so they say nothing about its work
+
+# area of a check -> what can happen when nothing is done
+RISK = {
+    "Inventory": "A server that is not in the record is not patched, not backed up and not paid for by anybody who knows it.",
+    "Wrong data": "People look for the server under the wrong name, address or owner, and lose time when it fails.",
+    "Ownership": "Nobody can be asked for a maintenance window, and nobody decides in an outage.",
+    "Lifecycle": "The server costs money and stays open to attacks, while everybody believes that it is gone.",
+    "OS support": "New security holes stay open, because the maker no longer repairs them.",
+    "Protection": "A failure or an attack is noticed late, or the data cannot be restored.",
+    "Accounts": "Somebody who should have no access can still sign in to the server.",
+    "Server condition": "The server can stop working, or can be attacked, at a moment nobody chose.",
+    "Trust in the data": "Decisions are made with information that may be wrong or old.",
+}
+RISKS = {"R038": "When the disk is full, applications stop writing and fail.", "R036": "When the certificate ends, users and other servers can no longer connect.", "R040": "When this server is switched off, the servers that still use it fail.",
+         "R041": "Installed updates only work after a restart, so known holes stay open.", "R044": "Two servers with one address take the connections from each other."}
