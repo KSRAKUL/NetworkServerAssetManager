@@ -14,7 +14,7 @@ Asset Manager compares what a company believes about its servers with what is re
 | **Runs on** | One Windows computer in a few minutes, or a server with PostgreSQL |
 
 ## Contents
-[The problem](#the-problem) · [The solution](#the-solution) · [Video and report](#video-and-report) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Features](#features) · [Architecture](#architecture) · [Configuration](#configuration) · [Tests](#tests) · [Production](#production) · [Status](#status) · [Documentation](#documentation)
+[The problem](#the-problem) · [The solution](#the-solution) · [Project report](#project-report) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Features](#features) · [Architecture](#architecture) · [Configuration](#configuration) · [Tests](#tests) · [Production](#production) · [Status](#status) · [Documentation](#documentation)
 
 ## The problem
 
@@ -39,14 +39,9 @@ Large companies keep server information in many tools: the CMDB (the official li
 | 5. **Approve** | One person requests a fix, another person approves it. A shutdown needs two approvals |
 | 6. **Prove** | A problem is closed only after two clear checks on two different days |
 
-## Video and report
+## Project report
 
-[![Watch the video](docs/images/video.jpg)](docs/Asset-Manager-Video.mp4)
-
-- **[Video, 5 minutes](docs/Asset-Manager-Video.mp4):** four problems, each solved in the running project. Subtitles: [English](docs/Asset-Manager-Video.en.srt), [Tamil](docs/Asset-Manager-Video.ta.srt).
-- **[Project report, PDF, 37 pages](docs/Asset-Manager-Project-Report.pdf):** every page, graph and check, the technology, and the way into production.
-
-GitHub does not play large videos in the browser. Open the link and choose **Download**.
+**[Project report, PDF, 37 pages](docs/Asset-Manager-Project-Report.pdf):** every page, graph and check, the technology, and the way into production.
 
 ## Quick start
 
@@ -228,7 +223,7 @@ NetworkServerAssetManager/
 ├── collector/            Programs that read a Windows or Linux server from the inside
 ├── config/               policy.toml (rules and limits), sources.toml (live feeds)
 ├── deploy/               Docker Compose with PostgreSQL
-├── docs/                 Guides, report, video and pictures
+├── docs/                 Guides, report and pictures
 ├── frontend/             Web interface: HTML, CSS and JavaScript
 ├── scripts/              Start scripts for Windows
 ├── Dockerfile
